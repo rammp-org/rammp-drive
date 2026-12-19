@@ -14,6 +14,37 @@ stick (HMI XYTwist, or a PC gamepad)
 <- rammp/drive_left|right/motor_state -> MotorMonitor (ready, faults, restarts)
 ```
 
+```mermaid
+flowchart LR
+  subgraph input["Stick input"]
+    gp["PC gamepad<br/>XInput, WinMM, evdev"]
+    hmi["HMI joystick, or hmi_stub<br/>XYTwist + DriveCommand"]
+  end
+  subgraph node["drive_node: rammp-drive on espp"]
+    map["Stick to Demand<br/>HostGamepad / HmiInput"]
+    sess["DriveSession<br/>enable, input timeout,<br/>both boards ready"]
+    base["BaseDrive<br/>espp TrajectoryPlanner<br/>+ DiffDriveKinematics"]
+    cmdr["DriveCommander<br/>accel limit, torque cap,<br/>coast at rest, roll guard"]
+    mon["MotorMonitor"]
+    link["MotorLink"]
+  end
+  subgraph rtps["RTPS (domain 46 with RAMMS, 0 on the robot)"]
+    cmd["rammp/mib/motor_command/drive_*<br/>MotorCommand, 20 Hz"]
+    st["rammp/drive_*/motor_state<br/>MotorState, 20 Hz"]
+  end
+  subgraph ramms["RAMMS (Unreal 5.8), or the real PACE RACER boards"]
+    boards["URammsMotorBoardsDriveMode<br/>2 x pace_racer_sim BoardEmulator"]
+    servo["URammsRobotBaseComponent<br/>velocity servo, MuJoCo wheels"]
+  end
+  gp --> map
+  hmi --> map
+  hmi --> sess
+  map --> base --> cmdr --> link --> cmd --> boards --> servo
+  servo --> st
+  boards --> st
+  st --> mon --> sess
+```
+
 It is the MIB firmware's drive logic (RAMMP-mib-fw: `DriveController`,
 `MibSystem::publish_motor_commands`, `MIBconfig.hpp`), with the kinematics and
 planner from espp, so the same code runs on the MIB, a PC and in tests. The
@@ -69,7 +100,7 @@ free participant port (espp's port probing); it is harmless.
 ## Building (host)
 
 Needs CMake 3.24+, a C++23 compiler and espp's PC library with the components
-above (on espp's `rammp/integration` branch until they are merged):
+above (on espp's `rammp/integration` branch until they are merged into its main):
 
 ```sh
 git submodule update --init external/rammp-rtps
@@ -80,7 +111,8 @@ cmake -S . -B build -DCMAKE_PREFIX_PATH=/path/to/espp-install
 cmake --build build && ctest --test-dir build
 ```
 
-`-DRAMMP_DRIVE_ESPP_GIT_TAG=<ref>` fetches espp instead. doctest is fetched for
+With neither, CMake fetches espp at `RAMMP_DRIVE_ESPP_GIT_TAG` (its `rammp/integration` branch until the components
+above are in espp's main; empty: do not fetch). doctest is fetched for
 the tests (`-DFETCHCONTENT_SOURCE_DIR_DOCTEST=<dir>` to use a local one).
 
 ## Conventions

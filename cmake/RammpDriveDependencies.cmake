@@ -11,7 +11,8 @@ include(FetchContent)
 set(RAMMP_DRIVE_ESPP_SOURCE "" CACHE PATH "An espp checkout to build espp's PC library from")
 set(RAMMP_DRIVE_ESPP_GIT_REPOSITORY "https://github.com/esp-cpp/espp.git"
     CACHE STRING "Where to fetch espp from when it is neither given nor installed")
-set(RAMMP_DRIVE_ESPP_GIT_TAG "" CACHE STRING
+# espp's rammp/integration branch (the components below, ahead of their pull requests into espp's main).
+set(RAMMP_DRIVE_ESPP_GIT_TAG "1c065e33a1878a97596459bf79b5a59632d5cc9c" CACHE STRING
     "The espp commit or tag to fetch when it is neither given nor installed (empty: do not fetch)")
 
 if(TARGET espp::espp)
@@ -31,10 +32,16 @@ else()
         "espp not found. Set RAMMP_DRIVE_ESPP_SOURCE to an espp checkout, put an installed "
         "espp on CMAKE_PREFIX_PATH, or set RAMMP_DRIVE_ESPP_GIT_TAG to fetch one.")
     endif()
+    # Only the submodules espp's PC library compiles (the rest are ESP-IDF only).
     FetchContent_Declare(espp
       GIT_REPOSITORY ${RAMMP_DRIVE_ESPP_GIT_REPOSITORY}
       GIT_TAG ${RAMMP_DRIVE_ESPP_GIT_TAG}
       GIT_SHALLOW FALSE
+      GIT_SUBMODULES
+        components/cdr/detail/cdr components/cli/detail/cli components/csv/detail/csv2
+        components/format/detail/fmt components/hid-rp/detail/hid-rp
+        components/reflect_cpp/detail/reflect-cpp components/serialization/detail/alpaca
+        components/state_machine/detail/magic_enum components/tabulate/detail/tabulate
       SOURCE_SUBDIR lib
       SYSTEM)
     FetchContent_MakeAvailable(espp)
