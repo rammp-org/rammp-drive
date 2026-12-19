@@ -47,6 +47,25 @@ drive_node --input hmi &            # the MIB's drive
 hmi_stub --enable --stick 0,1 --for 5 --stick -0.5,0 --for 2 --stick 0,0 --for 2
 ```
 
+## With RAMMS
+
+RAMMS's RAMMP Gen1 MuJoCo pawn has motor boards (`URammsMotorBoardsDriveMode`): it takes the drive boards' commands
+and publishes their states on domain 46, with this repository's `pace_racer_sim` emulator (vendored in RAMMS at
+`Source/Ramms/ThirdParty/pace_racer_sim`; keep the two in step) in front of its MuJoCo wheels. Start RTPS in RAMMS
+(**Project Settings > Game > RAMMS Robot RTPS > Start RTPS**, or `-RammsRtps`), play, then:
+
+```sh
+drive_node                     # a gamepad: Start enables, the left stick drives
+drive_node --input hmi         # or the HMI's topics (hmi_stub stands in for it)
+```
+
+The first command that arms the boards hands them the wheels (RAMMS's `motor_boards` drive mode). RAMMS's
+`Scripts/rammp_gen1_mujoco/run_rammp_gen1_boards.sh` (with `RAMMP_DRIVE_BIN` pointing at this build's `apps`) checks
+the loop: forward, a turn in place, and the wheels held when `drive_node` stops mid-drive.
+
+Several RTPS processes on one machine each log a "could not bind socket to port 189xx" error while they look for a
+free participant port (espp's port probing); it is harmless.
+
 ## Building (host)
 
 Needs CMake 3.24+, a C++23 compiler and espp's PC library with the components
