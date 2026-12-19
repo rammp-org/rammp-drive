@@ -17,7 +17,8 @@
 #include <thread>
 #include <vector>
 
-#include "espp.hpp"
+#include "rtps_participant.hpp"
+#include "rtps_pubsub.hpp"
 
 #include "messages/joystick_message.hpp"
 
@@ -54,7 +55,16 @@ int main(int argc, char **argv) {
                       : p == "high" ? rammp::DriveProfile::HIGH
                                     : rammp::DriveProfile::NORMAL;
     } else if (a == "--stick" && has_value) {
-      if (std::sscanf(argv[++i], "%f,%f", &pending.x, &pending.y) != 2) {
+      char *end = nullptr;
+      const char *text = argv[++i];
+      pending.x = std::strtof(text, &end);
+      if (end == text || *end != ',') {
+        std::fprintf(stderr, "--stick X,Y\n");
+        return 2;
+      }
+      const char *second = end + 1;
+      pending.y = std::strtof(second, &end);
+      if (end == second || *end != '\0') {
         std::fprintf(stderr, "--stick X,Y\n");
         return 2;
       }

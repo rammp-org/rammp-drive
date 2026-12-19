@@ -17,7 +17,12 @@ set(RAMMP_DRIVE_ESPP_GIT_TAG "" CACHE STRING
 if(TARGET espp::espp)
   # a parent project provides it
 elseif(RAMMP_DRIVE_ESPP_SOURCE)
-  add_subdirectory(${RAMMP_DRIVE_ESPP_SOURCE}/lib ${CMAKE_BINARY_DIR}/_deps/espp-build EXCLUDE_FROM_ALL)
+  # SYSTEM: espp's headers are a dependency's, so this project's warning level is not applied to them.
+  if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.25)
+    add_subdirectory(${RAMMP_DRIVE_ESPP_SOURCE}/lib ${CMAKE_BINARY_DIR}/_deps/espp-build EXCLUDE_FROM_ALL SYSTEM)
+  else()
+    add_subdirectory(${RAMMP_DRIVE_ESPP_SOURCE}/lib ${CMAKE_BINARY_DIR}/_deps/espp-build EXCLUDE_FROM_ALL)
+  endif()
 else()
   find_package(espp CONFIG QUIET)
   if(NOT espp_FOUND)
@@ -30,7 +35,8 @@ else()
       GIT_REPOSITORY ${RAMMP_DRIVE_ESPP_GIT_REPOSITORY}
       GIT_TAG ${RAMMP_DRIVE_ESPP_GIT_TAG}
       GIT_SHALLOW FALSE
-      SOURCE_SUBDIR lib)
+      SOURCE_SUBDIR lib
+      SYSTEM)
     FetchContent_MakeAvailable(espp)
   endif()
 endif()

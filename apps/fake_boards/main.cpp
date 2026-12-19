@@ -19,7 +19,9 @@
 #include <string_view>
 #include <thread>
 
-#include "espp.hpp"
+#include "planar_odometry.hpp"
+#include "rtps_participant.hpp"
+#include "rtps_pubsub.hpp"
 
 #include "messages/motor_message.hpp"
 #include "pace_racer_sim/board_emulator.hpp"
