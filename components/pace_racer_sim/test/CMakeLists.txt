@@ -1,0 +1,5 @@
+add_executable(pace_racer_sim_tests main.cpp board_emulator_test.cpp)
+target_include_directories(pace_racer_sim_tests PRIVATE ${doctest_SOURCE_DIR})
+target_link_libraries(pace_racer_sim_tests PRIVATE rammp::pace_racer_sim)
+rammp_drive_warnings(pace_racer_sim_tests)
+add_test(NAME pace_racer_sim_tests COMMAND pace_racer_sim_tests)

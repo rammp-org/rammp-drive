@@ -1,0 +1,6 @@
+## IDF Component Manager Manifest File
+description: "rammp_drive over RTPS: the PACE RACER boards' topics and the HMI's stick"
+dependencies:
+  idf:
+    version: '>=5.0'
+  espp/rtps: '>=1.5.1'

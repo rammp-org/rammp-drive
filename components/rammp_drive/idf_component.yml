@@ -1,0 +1,8 @@
+## IDF Component Manager Manifest File
+description: "RAMMP base drive: a stick to the PACE RACER drive boards' commands (planner, kinematics, rest and torque logic)"
+dependencies:
+  idf:
+    version: '>=5.0'
+  espp/trajectory_planner: '>=1.3.9'
+  espp/drive_kinematics: '>=1.0'
+  espp/gamepad_map: '>=1.0'
