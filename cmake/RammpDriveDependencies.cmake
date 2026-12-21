@@ -11,8 +11,8 @@ include(FetchContent)
 set(RAMMP_DRIVE_ESPP_SOURCE "" CACHE PATH "An espp checkout to build espp's PC library from")
 set(RAMMP_DRIVE_ESPP_GIT_REPOSITORY "https://github.com/esp-cpp/espp.git"
     CACHE STRING "Where to fetch espp from when it is neither given nor installed")
-# A commit on espp's main (espp#1012-#1015 merged).
-set(RAMMP_DRIVE_ESPP_GIT_TAG "bdffa863ddcb44eee368936495f70946215343f7" CACHE STRING
+# espp v1.6.0, the first release with the components below.
+set(RAMMP_DRIVE_ESPP_GIT_TAG "v1.6.0" CACHE STRING
     "The espp commit or tag to fetch when it is neither given nor installed (empty: do not fetch)")
 
 if(TARGET espp::espp)

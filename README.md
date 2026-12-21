@@ -100,7 +100,7 @@ free participant port (espp's port probing); it is harmless.
 ## Building (host)
 
 Needs CMake 3.24+, a C++23 compiler and espp's PC library with the components
-above (in espp's main since espp#1012-#1015):
+above (in espp since v1.6.0):
 
 ```sh
 git submodule update --init external/rammp-rtps
@@ -111,7 +111,7 @@ cmake -S . -B build -DCMAKE_PREFIX_PATH=/path/to/espp-install
 cmake --build build && ctest --test-dir build
 ```
 
-With neither, CMake fetches espp at `RAMMP_DRIVE_ESPP_GIT_TAG` (a commit on espp's main; empty: do not fetch). doctest is fetched for
+With neither, CMake fetches espp at `RAMMP_DRIVE_ESPP_GIT_TAG` (v1.6.0; empty: do not fetch). doctest is fetched for
 the tests (`-DFETCHCONTENT_SOURCE_DIR_DOCTEST=<dir>` to use a local one).
 
 ## Conventions
